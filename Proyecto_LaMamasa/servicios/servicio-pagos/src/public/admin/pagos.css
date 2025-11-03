@@ -1,0 +1,54 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 { text-align: center; }
+
+.filtros {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.filtros button {
+  padding: 8px 16px;
+  margin: 0 5px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.filtros button:hover { background: #0056b3; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: center;
+}
+
+th { background: #333; color: white; }
+
+button.confirmar {
+  padding: 6px 12px;
+  background: #28a745;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button.confirmar:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+

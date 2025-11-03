@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurante</title>
+  <link rel="stylesheet" href="carrito.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+  <header class="headerContainer">
+    <div class="header-content">
+      <div class="logo-container">
+        <img
+          src="https://tofuu.getjusto.com/orioneat-local/resized2/orTbvmTxCnGsRBwny-x-300.webp"
+          alt="Logo del Restaurante"
+          class="logo"
+        />
+        <h1>Restaurante</h1>
+      </div>
+
+      <button id="menuToggle" class="menu-toggle">☰</button>
+
+      <nav id="mainNav" class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="menu.html">Menú</a>
+        <a href="#">Reservas</a>
+        <a href="carrito.html">Carrito</a>
+        <a href="#">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main>
+    <!-- CARRITO -->
+    <section id="carrito" class="contenido visible">
+      <h2>Carrito</h2>
+      <ul id="listaCarrito"></ul>
+      <p id="total">Total: S/. 0</p>
+      <button id="btnRealizarPago">Realizar Pago</button>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Restaurante. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE -->
+  <button id="btnLogin" class="btn-login" title="Ir al login">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-login" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+    </svg>
+  </button>
+
+  <script src="carrito.js"></script>
+
+  <!-- Leaflet CSS y JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+</body>
+</html>

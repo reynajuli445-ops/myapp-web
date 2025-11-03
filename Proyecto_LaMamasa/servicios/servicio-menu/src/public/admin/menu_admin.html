@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrar Menú | La Mamasa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #8b0000;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #8b0000;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input, select, button, textarea {
+      padding: 0.6rem;
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: #8b0000;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 0.6rem;
+    }
+
+    button:hover {
+      background-color: #a30000;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #8b0000;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+
+    img {
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Administración del Menú 🍽️</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Agregar nuevo plato</h2>
+      <form id="formPlato" enctype="multipart/form-data">
+        <input type="text" id="nombre" placeholder="Nombre del plato" required />
+        <textarea id="descripcion" placeholder="Descripción"></textarea>
+        <input type="number" id="precio" placeholder="Precio (S/.)" required />
+        <input type="file" id="imagen" name="imagen" accept="image/*" />
+        <select id="categoria" required>
+          <option value="">Seleccionar categoría</option>
+          <option value="Desayunos">Desayunos</option>
+          <option value="Entradas">Entradas</option>
+          <option value="Platos principales">Platos principales</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Bebidas alcohólicas">Bebidas alcohólicas</option>
+          <option value="Postres">Postres</option>
+        </select>
+        <button type="submit">Agregar Plato</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Lista de Platos</h2>
+      <table>
+        <thead>
+          <tr>
+            
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPlatos"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const API_PLATOS = "http://localhost:4000/api/menu";
+
+    // 🔹 Cargar platos
+    async function cargarPlatos() {
+      const res = await fetch(API_PLATOS);
+      const platos = await res.json();
+      const tabla = document.getElementById("tablaPlatos");
+      tabla.innerHTML = "";
+
+      platos.forEach(plato => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+         
+          <td>${plato.nombre}</td>
+          <td>${plato.categoria || "-"}</td>
+          <td>S/ ${plato.precio.toFixed(2)}</td>
+          <td>
+            <button onclick="eliminarPlato('${plato._id}')">🗑️ Eliminar</button>
+          </td>
+        `;
+        tabla.appendChild(tr);
+      });
+    }
+
+    // 🔹 Agregar plato (con imagen)
+    document.getElementById("formPlato").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append("nombre", document.getElementById("nombre").value);
+      formData.append("descripcion", document.getElementById("descripcion").value);
+      formData.append("precio", parseFloat(document.getElementById("precio").value));
+      formData.append("categoria", document.getElementById("categoria").value);
+
+      const imagenFile = document.getElementById("imagen").files[0];
+      if (imagenFile) {
+        formData.append("imagen", imagenFile);
+      }
+
+      const res = await fetch(API_PLATOS, {
+        method: "POST",
+        body: formData
+      });
+
+      if (res.ok) {
+        alert("✅ Plato agregado con éxito");
+        e.target.reset();
+        cargarPlatos();
+      } else {
+        alert("❌ Error al agregar plato");
+      }
+    });
+
+    // 🔹 Eliminar plato
+    async function eliminarPlato(id) {
+      if (!confirm("¿Eliminar este plato?")) return;
+      const res = await fetch(`${API_PLATOS}/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        alert("🗑️ Plato eliminado");
+        cargarPlatos();
+      } else {
+        alert("❌ Error al eliminar");
+      }
+    }
+
+    // 🔹 Inicializar
+    cargarPlatos();
+  </script>
+</body>
+</html>

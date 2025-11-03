@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Pedido - La Mamasa</title>
+  <link rel="stylesheet" href="pedido.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🧾 Mi Pedido</h1>
+
+    <!-- 🛒 Carrito + Tipo de servicio -->
+    <section id="carrito-servicio-section">
+      <div id="carrito"></div>
+      <p id="total"></p><br><br><br><br>
+
+      <h3>Seleccione el tipo de servicio</h3>
+      <div class="servicio-botones">
+        <button class="servicio-btn" data-tipo="local">En el local</button>
+        <button class="servicio-btn" data-tipo="llevar">Para llevar</button>
+        <button class="servicio-btn" data-tipo="domicilio">A domicilio</button>
+      </div><br><br><br><br>
+
+      <button id="btn-regresar-menu" class="btn-regresar">← Regresar al Menú</button>
+    </section>
+
+    <!-- 👤 Cliente -->
+    <section id="cliente-section" class="oculto"><br><br>
+      <h2>Datos del Cliente</h2>
+      <input id="nombre" placeholder="Nombre completo">
+      <input id="telefono" placeholder="Teléfono"><br><br>
+      <div class="botones">
+        <button id="btn-regresar-cliente">⬅ Regresar</button>
+        <button id="btn-confirmar-datos">Continuar</button>
+      </div>
+    </section>
+
+    <!-- 📍 Dirección -->
+    <section id="direccion-section" class="oculto"><br><br>
+      <h2>Dirección de Entrega</h2>
+      <input id="calle" placeholder="Calle o Avenida">
+      <input id="referencia" placeholder="Referencia">
+      <div class="botones">
+        <button id="btn-regresar-direccion">⬅ Regresar</button>
+        <button id="btn-confirmar-direccion">Continuar</button>
+      </div>
+    </section>
+
+    <!-- 📋 Resumen -->
+    <section id="resumen-section" class="oculto"><br><br>
+      <h2>Resumen del pedido</h2>
+      <div id="resumen"></div><br><br>
+    </section>
+
+    <!-- 💳 Pago -->
+    <section id="pago-section" class="oculto"><br><br>
+      <h2>Método de Pago</h2>
+      <button class="pago-btn" data-metodo="efectivo">Efectivo</button>
+      <button class="pago-btn" data-metodo="yape">Yape</button><br><br>
+      <div id="pago-extra"></div><br><br>
+      <div class="botones">
+        <button id="btn-regresar-pago">⬅ Regresar</button>
+        <button id="btn-enviar-pedido">Enviar Pedido</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="pedido.js"></script>
+</body>
+</html>

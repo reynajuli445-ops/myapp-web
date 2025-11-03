@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Pagos - Administrador</title>
+  <link rel="stylesheet" href="pagos.css">
+</head>
+<body>
+  <h1>Panel de Pagos - Administrador</h1>
+
+  <div class="filtros">
+    <button onclick="cargarPagos('pendientes')">Pendientes</button>
+    <button onclick="cargarPagos('completados')">Completados</button>
+    <button onclick="cargarPagos('todos')">Todos</button>
+
+  </div>
+
+  <table id="tablaPagos">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Pedido ID</th>
+        <th>Método</th>
+        <th>Monto</th>
+        <th>Estado</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script src="pagos.js"></script>
+</body>
+</html>

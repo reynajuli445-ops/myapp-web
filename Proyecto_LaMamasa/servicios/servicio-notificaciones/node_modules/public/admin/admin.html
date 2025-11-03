@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Notificaciones - Admin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #8b0000;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .filtros {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .filtros button, .filtros input {
+      padding: 8px 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: white;
+      cursor: pointer;
+    }
+    .filtros button.active {
+      background: #8b0000;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #8b0000;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    .estado {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .estado.enviada { background: #d4edda; color: #155724; }
+    .estado.pendiente { background: #fff3cd; color: #856404; }
+    .estado.fallo { background: #f8d7da; color: #721c24; }
+    .btn-accion {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .btn-reenviar {
+      background: #28a745;
+      color: white;
+    }
+    .btn-detalles {
+      background: #17a2b8;
+      color: white;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .stat-card h3 {
+      margin: 0;
+      color: #666;
+      font-size: 14px;
+    }
+    .stat-card .numero {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b0000;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📧 Panel de Notificaciones</h1>
+    
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Total Notificaciones</h3>
+        <div class="numero" id="total">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Enviadas</h3>
+        <div class="numero" id="enviadas">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Pendientes</h3>
+        <div class="numero" id="pendientes">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Con Fallo</h3>
+        <div class="numero" id="fallos">0</div>
+      </div>
+    </div>
+
+    <div class="filtros">
+      <input type="text" id="buscarPedido" placeholder="Buscar por ID de pedido...">
+      <select id="filtroEstado">
+        <option value="">Todos los estados</option>
+        <option value="enviada">Enviadas</option>
+        <option value="pendiente">Pendientes</option>
+        <option value="fallo">Con fallo</option>
+      </select>
+      <select id="filtroTipo">
+        <option value="">Todos los tipos</option>
+        <option value="confirmacion">Confirmación</option>
+        <option value="preparacion">Preparación</option>
+        <option value="listo">Listo</option>
+        <option value="entregado">Entregado</option>
+      </select>
+      <button onclick="cargarNotificaciones()">🔍 Filtrar</button>
+      <button onclick="limpiarFiltros()">🔄 Limpiar</button>
+    </div>
+
+    <table id="tablaNotificaciones">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Pedido ID</th>
+          <th>Cliente</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Intentos</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:4003/api/notificaciones';
+
+    // Cargar notificaciones
+    async function cargarNotificaciones() {
+      try {
+        const pedidoId = document.getElementById('buscarPedido').value;
+        const estado = document.getElementById('filtroEstado').value;
+        const tipo = document.getElementById('filtroTipo').value;
+
+        let url = API_BASE;
+        if (pedidoId) {
+          url = `${API_BASE}/pedido/${pedidoId}`;
+        }
+
+        const response = await fetch(url);
+        let notificaciones = await response.json();
+
+        // Filtrar localmente si es necesario
+        if (estado && !pedidoId) {
+          notificaciones = notificaciones.filter(n => n.estado === estado);
+        }
+        if (tipo && !pedidoId) {
+          notificaciones = notificaciones.filter(n => n.tipo === tipo);
+        }
+
+        mostrarNotificaciones(notificaciones);
+        actualizarEstadisticas(notificaciones);
+      } catch (error) {
+        console.error('Error cargando notificaciones:', error);
+        alert('Error al cargar las notificaciones');
+      }
+    }
+
+    // Mostrar notificaciones en tabla
+    function mostrarNotificaciones(notificaciones) {
+      const tbody = document.querySelector('#tablaNotificaciones tbody');
+      tbody.innerHTML = '';
+
+      notificaciones.forEach(notif => {
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${notif._id}</td>
+          <td>${notif.pedido_id}</td>
+          <td>${notif.cliente_nombre}<br><small>${notif.cliente_email}</small></td>
+          <td>${obtenerEtiquetaTipo(notif.tipo)}</td>
+          <td><span class="estado ${notif.estado}">${notif.estado}</span></td>
+          <td>${notif.intentos}</td>
+          <td>${new Date(notif.creado_en).toLocaleString()}</td>
+          <td>
+            ${notif.estado !== 'enviada' ? 
+              `<button class="btn-accion btn-reenviar" onclick="reenviarNotificacion('${notif._id}')">↻ Reenviar</button>` : 
+              ''
+            }
+            <button class="btn-accion btn-detalles" onclick="verDetalles('${notif._id}')">👁️ Detalles</button>
+          </td>
+        `;
+        tbody.appendChild(fila);
+      });
+    }
+
+    // Obtener etiqueta para tipo de notificación
+    function obtenerEtiquetaTipo(tipo) {
+      const tipos = {
+        confirmacion: '✅ Confirmación',
+        preparacion: '👨‍🍳 Preparación',
+        listo: '🎉 Listo',
+        entregado: '🚚 Entregado',
+        recordatorio: '⏰ Recordatorio'
+      };
+      return tipos[tipo] || tipo;
+    }
+
+    // Reenviar notificación
+    async function reenviarNotificacion(id) {
+      if (!confirm('¿Reenviar esta notificación?')) return;
+
+      try {
+        const response = await fetch(`${API_BASE}/reenviar/${id}`, {
+          method: 'POST'
+        });
+
+        if (response.ok) {
+          alert('Notificación reenviada correctamente');
+          cargarNotificaciones();
+        } else {
+          throw new Error('Error al reenviar');
+        }
+      } catch (error) {
+        console.error('Error reenviando notificación:', error);
+        alert('Error al reenviar la notificación');
+      }
+    }
+
+    // Ver detalles de notificación
+    function verDetalles(id) {
+      // En una implementación real, esto abriría un modal con los detalles completos
+      alert(`Detalles de notificación ${id}\n\nEsta funcionalidad mostraría el mensaje completo y más información.`);
+    }
+
+    // Actualizar estadísticas
+    function actualizarEstadisticas(notificaciones) {
+      document.getElementById('total').textContent = notificaciones.length;
+      document.getElementById('enviadas').textContent = notificaciones.filter(n => n.estado === 'enviada').length;
+      document.getElementById('pendientes').textContent = notificaciones.filter(n => n.estado === 'pendiente').length;
+      document.getElementById('fallos').textContent = notificaciones.filter(n => n.estado === 'fallo').length;
+    }
+
+    // Limpiar filtros
+    function limpiarFiltros() {
+      document.getElementById('buscarPedido').value = '';
+      document.getElementById('filtroEstado').value = '';
+      document.getElementById('filtroTipo').value = '';
+      cargarNotificaciones();
+    }
+
+    // Cargar al iniciar
+    document.addEventListener('DOMContentLoaded', cargarNotificaciones);
+  </script>
+</body>
+</html>

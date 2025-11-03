@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurante La Mamasa 🍽️</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="headerContainer">
+    <div class="header-content">
+      <div class="logo-container">
+        <img
+          src="img/2.png"
+          alt="Logo del Restaurante"
+          class="logo"
+        />
+        <h1>Restaurante</h1>
+      </div>
+
+      <button id="menuToggle" class="menu-toggle">☰</button>
+
+      <nav id="mainNav" class="nav-links">
+        <a href="index.html" onclick="mostrarSeccion('inicio')">Inicio</a>
+        <a href="/Proyecto_LaMamasa/servicios/servicio-menu/src/public/cliente/menu.html" onclick="mostrarSeccion('menu')">Menú</a>
+        <a href="/Proyecto_LaMamasa/servicios/servicio-reservas/public/cliente/cliente.html" onclick="mostrarSeccion('reservas')">Reservas</a>
+        <a href="carrito.html" onclick="mostrarSeccion('carrito')">Carrito</a>
+        <a href="/Proyecto_LaMamasa/servicios/servicio-usuarios/public/user.html" onclick="mostrarSeccion('login')">Login</a>
+      </nav>
+    </div>
+  </header>
+
+ <!-- ===== CONTENIDO PRINCIPAL ===== -->
+<main>
+  <!-- INICIO con portada -->
+  <section id="inicio" class="contenido visible inicio-section">
+    <div class="image-container">
+      <img
+        src="https://tofuu.getjusto.com/orioneat-local/resized2/K6XjKhRNMYMMjXSqy-2400-x.webp"
+        alt="Fondo restaurante"
+      />
+      <div class="overlay"></div>
+    </div>
+
+    <div class="content">
+      <h2>Bienvenido al Restaurante</h2>
+      <p>Disfruta de nuestros mejores platos y servicios.</p>
+      <a href="/Proyecto_LaMamasa/servicios/servicio-menu/src/public/cliente/menu.html" class="btn" id="btn-pedir">Hacer un pedido</a>
+    </div>
+  </section>
+
+  <!-- SECCIÓN DE PRODUCTOS GRILL -->
+  <section id="grill-favoritos" class="product-showcase">
+    <h2>¡Prueba nuestros platos favoritos!</h2>
+    <div class="products-container">
+      <div class="product-card" data-name="Carne a lo pobre" data-price="30.50">
+        <img src="https://tofuu.getjusto.com/orioneat-local/resized2/9ZZzxSgtafyZwdX2f-800-x.webp" alt="Carne a lo pobre">
+        <h3>Carne a lo pobre</h3>
+        <p>1 Bisteck + 1 porción de papas fritas + 1 porción de arroz con choclo + 2 tajadas de plátanos fritos + 1 huevo frito.</p>
+        <div class="price">S/ 30.50</div>
+        <button class="view-product">Ver producto</button>
+      </div>
+
+      <div class="product-card" data-name="Chuleta criolla" data-price="25.50">
+        <img src="https://tofuu.getjusto.com/orioneat-local/resized2/aerpJzrSTJfrLDZ2H-800-x.webp" alt="Chuleta criolla">
+        <h3>Chuleta criolla</h3>
+        <p>1 Chuleta Criolla + 2 tajadas de plátanos fritos + 1 Ensalada Fresca + 1 Porción de Papas Parrilleras.</p>
+        <div class="price">S/ 25.50</div>
+        <button class="view-product">Ver producto</button>
+      </div>
+
+      <div class="product-card" data-name="Bife Angosto" data-price="40.50">
+        <img src="https://tofuu.getjusto.com/orioneat-local/resized2/Nfo8ZcdvGftJjtvrS-800-x.webp" alt="Bife Angosto">
+        <h3>Bife Angosto</h3>
+        <p>1 Bife Angosto + 2 tajadas de plátanos fritos + 1 Ensalada Fresca + 1 Porción de Papas Parrilleras.</p>
+        <div class="price">S/ 40.50</div>
+        <button class="view-product">Ver producto</button>
+      </div>
+
+      <div class="product-card" data-name="Grill personal" data-price="25.50">
+        <img src="https://tofuu.getjusto.com/orioneat-local/resized2/QLJNZ92LMopwT4h3q-800-x.webp" alt="Grill personal">
+        <h3>Grill personal</h3>
+        <p>1 Filete de pierna + 1 Salchicha Kilométrica + 1 Porción de Papas Fritas + 1 Porción de Arroz con Choclo.</p>
+        <div class="price">S/ 25.50</div>
+        <button class="view-product">Ver producto</button>
+      </div>
+    </div>
+  </section>
+
+
+    <!-- MENÚ -->
+    <section id="menu" class="contenido">
+      <h2>Menú</h2>
+      <div class="menu-items">
+        <div class="plato">
+          <h3>Lomo Saltado</h3>
+          <p>S/. 25.00</p>
+          <button onclick="agregarAlCarrito('Lomo Saltado', 25)">Agregar al carrito</button>
+        </div>
+        <div class="plato">
+          <h3>Pollo a la Brasa</h3>
+          <p>S/. 20.00</p>
+          <button onclick="agregarAlCarrito('Pollo a la Brasa', 20)">Agregar al carrito</button>
+        </div>
+        <div class="plato">
+          <h3>Ceviche</h3>
+          <p>S/. 22.00</p>
+          <button onclick="agregarAlCarrito('Ceviche', 22)">Agregar al carrito</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
+    <section id="reservas" class="contenido">
+      <h2>Reservas</h2>
+      <form id="formReserva" onsubmit="guardarReserva(event)">
+        <input type="text" id="nombreReserva" placeholder="Nombre" required />
+        <input type="date" id="fechaReserva" required />
+        <input type="time" id="horaReserva" required />
+        <button type="submit">Guardar Reserva</button>
+      </form>
+      <ul id="listaReservas"></ul>
+    </section>
+
+    <!-- CARRITO -->
+    <section id="carrito" class="contenido">
+      <h2>Carrito</h2>
+      <ul id="listaCarrito"></ul>
+      <p id="total">Total: S/. 0</p>
+      <button onclick="realizarPago()">Realizar Pago</button>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login" class="contenido">
+      <h2>Inicio de Sesión</h2>
+      <div id="loginSection">
+        <div class="logo-login">
+          <img
+            src="img/1.png"
+            alt="Logo Restaurante"
+          />
+        </div>
+
+        <form id="loginForm" onsubmit="login(event)">
+          <input type="email" id="emailLogin" placeholder="Correo electrónico" required />
+          <input type="password" id="passwordLogin" placeholder="Contraseña" required />
+          <button type="submit">Ingresar</button>
+          <button type="button" onclick="mostrarRegistro()">Crear cuenta</button>
+        </form>
+        <p id="mensajeLogin"></p>
+      </div>
+
+      <!-- VENTANA DE REGISTRO -->
+      <div id="registroVentana" class="modal">
+        <div class="modal-content">
+          <h3>Crear nueva cuenta</h3>
+          <form id="registroForm" onsubmit="registrarUsuario(event)">
+            <input type="text" id="nombreRegistro" placeholder="Nombre completo" required />
+            <input type="email" id="emailRegistro" placeholder="Correo electrónico" required />
+            <input type="password" id="passwordRegistro" placeholder="Contraseña" required />
+            <button type="submit">Registrar</button>
+            <button type="button" onclick="cerrarRegistro()">Cancelar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Restaurante. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE -->
+  <button id="btnLogin" class="btn-login" title="Ir al login">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-login" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>

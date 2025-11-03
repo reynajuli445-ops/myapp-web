@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú | La Mamasa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #fafafa;
+      color: #333;
+    }
+    header {
+      background-color: #8b0000;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      border-bottom: 3px solid #8b0000;
+      padding-bottom: 0.3rem;
+      color: #8b0000;
+      margin-top: 2rem;
+    }
+    .platos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .plato {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .plato:hover {
+      transform: scale(1.02);
+    }
+    .plato img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .plato h3 {
+      margin: 0.5rem 0;
+      color: #8b0000;
+    }
+    .plato p {
+      margin: 0.3rem 0;
+    }
+    .precio {
+      font-weight: bold;
+      color: #333;
+    }
+    .btn-agregar {
+      background-color: #8b0000;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn-agregar:hover {
+      background-color: #a52a2a;
+    }
+    #verCarrito {
+      display: block;
+      width: 220px;
+      margin: 2rem auto 0;
+      padding: 0.7rem;
+      background-color: #8b0000;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    #verCarrito:hover {
+      background-color: #a52a2a;
+    }
+  </style>
+    <link rel="stylesheet" href="/Proyecto_LaMamasa/frontend/cliente/styles.css" />
+</head>
+<body>
+  <header>
+     <div class="header-content">
+      <div class="logo-container">
+        <img src="/Proyecto_LaMamasa/frontend/cliente/img/2.png" alt="Logo del Restaurante" class="logo" />
+        <h1>Restaurante La Mamasa 🍽️</h1>
+      </div>
+
+      <button id="menuToggle" class="menu-toggle">☰</button>
+
+      <nav id="mainNav" class="nav-links">
+        <a href="/Proyecto_LaMamasa/frontend/cliente/index.html">Inicio</a>
+        <a href="menu.html">Menú</a>
+        <a href="/Proyecto_LaMamasa/servicios/servicio-reservas/public/cliente/cliente.html">Reservas</a>
+        <a href="/Proyecto_LaMamasa/frontend/cliente/carrito.html">Carrito</a>
+        <a href="/Proyecto_LaMamasa/servicios/servicio-usuarios/public/user.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="menuContainer">
+    <p>Cargando menú...</p>
+  </main>
+
+  <button id="verCarrito">🛒 Ver mi pedido</button>
+
+  <script>
+    const API_MENU = "http://localhost:4000/api/menu.html";
+    const API_CARRITO = "http://localhost:4000/api/cliente/carrito.html";
+
+    // 🔹 Cargar el menú
+    async function cargarMenu() {
+      try {
+        const res = await fetch(API_MENU);
+        const platos = await res.json();
+        const contenedor = document.getElementById("menuContainer");
+
+        if (!platos.length) {
+          contenedor.innerHTML = "<p>No hay platos disponibles aún.</p>";
+          return;
+        }
+
+        // Agrupar por categoría
+        const categorias = {};
+        platos.forEach(p => {
+          if (!categorias[p.categoria]) categorias[p.categoria] = [];
+          categorias[p.categoria].push(p);
+        });
+
+        contenedor.innerHTML = "";
+
+        for (const [categoria, lista] of Object.entries(categorias)) {
+          const seccion = document.createElement("section");
+          seccion.innerHTML = `<h2>${categoria}</h2>`;
+          const divPlatos = document.createElement("div");
+          divPlatos.className = "platos";
+
+          lista.forEach(plato => {
+            const card = document.createElement("div");
+            card.className = "plato";
+            card.innerHTML = `
+              <img src="${plato.imagen || '/default.jpg'}" alt="${plato.nombre}">
+              <h3>${plato.nombre}</h3>
+              <p>${plato.descripcion || ''}</p>
+              <p class="precio">S/ ${plato.precio.toFixed(2)}</p>
+              <button class="btn-agregar" onclick="agregarAlCarrito('${plato._id}')">Agregar al 🛒</button>
+            `;
+            divPlatos.appendChild(card);
+          });
+
+          seccion.appendChild(divPlatos);
+          contenedor.appendChild(seccion);
+        }
+      } catch (err) {
+        console.error("Error al cargar menú:", err);
+        document.getElementById("menuContainer").innerHTML = "<p>Error al cargar el menú.</p>";
+      }
+    }
+
+    // 🔹 Agregar producto al carrito
+    async function agregarAlCarrito(idPlato) {
+      try {
+        const res = await fetch(`${API_CARRITO}/agregar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ producto_id: idPlato, cantidad: 1 })
+        });
+
+        if (!res.ok) throw new Error("Error al agregar al carrito");
+        alert("✅ Producto agregado al carrito");
+      } catch (err) {
+        console.error("Error:", err);
+        alert("❌ No se pudo agregar el producto al carrito");
+      }
+    }
+
+    // 🔹 Ver carrito (redirige al módulo pedidos)
+    document.getElementById("verCarrito").addEventListener("click", () => {
+      window.location.href = "http://localhost:4001"; // módulo pedidos (frontend cliente)
+    });
+
+    // Inicializar
+    cargarMenu();
+  </script>
+</body>
+</html>

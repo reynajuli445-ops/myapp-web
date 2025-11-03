@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio de Sesión - Restaurante</title>
+  <link rel="stylesheet" href="/Proyecto_LaMamasa/frontend/cliente/styles.css" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="headerContainer">
+    <div class="header-content">
+      <div class="logo-container">
+        <img src="/Proyecto_LaMamasa/frontend/cliente/img/2.png" alt="Logo del Restaurante" class="logo" />
+        <h1>Restaurante</h1>
+      </div>
+
+      <button id="menuToggle" class="menu-toggle">☰</button>
+
+      <nav id="mainNav" class="nav-links">
+        <a href="/Proyecto_LaMamasa/frontend/cliente/index.html">Inicio</a>
+        <a href="/Proyecto_LaMamasa/frontend/cliente/menu.html">Menú</a>
+        <a href="/Proyecto_LaMamasa/frontend/cliente/index.html#reservas">Reservas</a>
+        <a href="/Proyecto_LaMamasa/frontend/cliente/carrito.html">Carrito</a>
+        <a href="user.html">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== LOGIN ===== -->
+  <main>
+    <section id="login" class="contenido visible">
+      <h2>Inicio de Sesión</h2>
+      <div id="loginSection">
+        <div class="logo-login">
+          <img src="/Proyecto_LaMamasa/frontend/cliente/img/1.png" alt="Logo Restaurante" />
+        </div>
+
+        <form id="loginForm">
+          <input type="email" name="correo" placeholder="Correo electrónico" required />
+          <input type="password" name="contrasena" placeholder="Contraseña" required />
+          <button type="submit">Ingresar</button>
+          <button type="button" onclick="mostrarRegistro()">Crear cuenta</button>
+        </form>
+        <p id="mensajeLogin"></p>
+      </div>
+
+      <!-- MODAL DE REGISTRO -->
+      <div id="registroVentana" class="modal" style="display:none;">
+        <div class="modal-content">
+          <h3>Crear nueva cuenta</h3>
+          <form id="registroForm">
+            <input type="text" name="nombre" placeholder="Nombre completo" required />
+            <input type="email" name="correo" placeholder="Correo electrónico" required />
+            <input type="password" name="contrasena" placeholder="Contraseña" required />
+            <input type="text" name="telefono" placeholder="Teléfono" />
+            <input type="text" name="direccion" placeholder="Dirección" />
+            <button type="submit">Registrar</button>
+            <button type="button" onclick="cerrarRegistro()">Cancelar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Restaurante. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const apiBase = '/api/auth';
+
+    function mostrarRegistro() {
+      document.getElementById('registroVentana').style.display = 'block';
+    }
+
+    function cerrarRegistro() {
+      document.getElementById('registroVentana').style.display = 'none';
+    }
+
+    // Registro
+    document.getElementById('registroForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const body = {
+        nombre: form.nombre.value,
+        correo: form.correo.value,
+        contrasena: form.contrasena.value,
+        telefono: form.telefono.value,
+        direccion: form.direccion.value
+      };
+      const res = await fetch(apiBase + '/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      alert(data.mensaje || JSON.stringify(data));
+      if(res.ok) {
+        form.reset();
+        cerrarRegistro();
+      }
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const body = { correo: form.correo.value, contrasena: form.contrasena.value };
+      const res = await fetch(apiBase + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if(res.ok) {
+        alert('Login exitoso');
+        window.location.href = '/Proyecto_LaMamasa/frontend/cliente/menu.html';
+      } else {
+        document.getElementById('mensajeLogin').textContent = data.error || 'Error en las credenciales';
+      }
+    });
+  </script>
+</body>
+</html>

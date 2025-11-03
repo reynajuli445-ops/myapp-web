@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Pedido - La Mamasa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #8b0000, #a52a2a);
+      min-height: 100vh;
+      color: white;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      color: #8b0000;
+      margin: 0;
+    }
+    .header p {
+      color: #666;
+    }
+    .busqueda {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+    .input-group input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .input-group button {
+      padding: 12px 20px;
+      background: #8b0000;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ddd;
+    }
+    .etapa {
+      position: relative;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #ddd;
+    }
+    .etapa.activa {
+      border-left-color: #28a745;
+      background: #d4edda;
+    }
+    .etapa.completada {
+      border-left-color: #8b0000;
+      background: #f8d7da;
+    }
+    .etapa::before {
+      content: '';
+      position: absolute;
+      left: -34px;
+      top: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ddd;
+    }
+    .etapa.activa::before {
+      background: #28a745;
+      box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.3);
+    }
+    .etapa.completada::before {
+      background: #8b0000;
+    }
+    .etapa h3 {
+      margin: 0 0 5px 0;
+      color: #333;
+    }
+    .etapa p {
+      margin: 0;
+      color: #666;
+    }
+    .etapa .fecha {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+    }
+    .hidden {
+      display: none;
+    }
+    .loading {
+      text-align: center;
+      padding: 20px;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🍽️ La Mamasa</h1>
+      <p>Seguimiento de tu pedido en tiempo real</p>
+    </div>
+
+    <div class="busqueda">
+      <h3>Ingresa el ID de tu pedido</h3>
+      <div class="input-group">
+        <input type="text" id="pedidoId" placeholder="Ej: PED-12345" maxlength="20">
+        <button onclick="buscarPedido()">🔍 Buscar</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading hidden">
+      <p>Buscando información de tu pedido...</p>
+    </div>
+
+    <div id="error" class="error hidden"></div>
+
+    <div id="timelineContainer" class="hidden">
+      <h3>Seguimiento del pedido: <span id="pedidoNumero"></span></h3>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div id="sinResultados" class="error hidden">
+      <p>No se encontraron notificaciones para este pedido.</p>
+      <p>Verifica el ID o contacta con el restaurante.</p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:4003/api/notificaciones';
+
+    async function buscarPedido() {
+      const pedidoId = document.getElementById('pedidoId').value.trim();
+      
+      if (!pedidoId) {
+        mostrarError('Por favor ingresa un ID de pedido');
+        return;
+      }
+
+      // Mostrar loading
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('error').classList.add('hidden');
+      document.getElementById('timelineContainer').classList.add('hidden');
+      document.getElementById('sinResultados').classList.add('hidden');
+
+      try {
+        const response = await fetch(`${API_BASE}/pedido/${pedidoId}`);
+        
+        if (!response.ok) {
+          throw new Error('Pedido no encontrado');
+        }
+
+        const notificaciones = await response.json();
+        
+        document.getElementById('loading').classList.add('hidden');
+        
+        if (notificaciones.length === 0) {
+          document.getElementById('sinResultados').classList.remove('hidden');
+        } else {
+          mostrarTimeline(notificaciones, pedidoId);
+        }
+      } catch (error) {
+        document.getElementById('loading').classList.add('hidden');
+        mostrarError('No se pudo encontrar información para este pedido. Verifica el ID.');
+      }
+    }
+
+    function mostrarTimeline(notificaciones, pedidoId) {
+      document.getElementById('pedidoNumero').textContent = pedidoId;
+      
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = '';
+
+      // Ordenar notificaciones por fecha
+      notificaciones.sort((a, b) => new Date(a.creado_en) - new Date(b.creado_en));
+
+      // Definir el orden esperado de las etapas
+      const ordenEtapas = ['confirmacion', 'preparacion', 'listo', 'entregado'];
+      
+      // Crear todas las etapas en orden
+      ordenEtapas.forEach((etapaTipo, index) => {
+        const notifEtapa = notificaciones.find(n => n.tipo === etapaTipo);
+        const esUltimaEtapa = index === ordenEtapas.length - 1;
+        const esActiva = notifEtapa && !esUltimaEtapa && 
+                        !notificaciones.some((n, i) => i > index && n.tipo === ordenEtapas[i]);
+        
+        const etapaDiv = document.createElement('div');
+        etapaDiv.className = `etapa ${notifEtapa ? 'completada' : ''} ${esActiva ? 'activa' : ''}`;
+        
+        let titulo, descripcion;
+        switch(etapaTipo) {
+          case 'confirmacion':
+            titulo = '✅ Pedido Confirmado';
+            descripcion = 'Tu pedido ha sido recibido y confirmado';
+            break;
+          case 'preparacion':
+            titulo = '👨‍🍳 En Preparación';
+            descripcion = 'Tu pedido está siendo preparado en la cocina';
+            break;
+          case 'listo':
+            titulo = '🎉 Pedido Listo';
+            descripcion = 'Tu pedido está listo para ser recogido/entregado';
+            break;
+          case 'entregado':
+            titulo = '🚚 Pedido Entregado';
+            descripcion = '¡Disfruta de tu comida!';
+            break;
+        }
+
+        etapaDiv.innerHTML = `
+          <h3>${titulo}</h3>
+          <p>${descripcion}</p>
+          ${notifEtapa ? `<div class="fecha">${new Date(notifEtapa.creado_en).toLocaleString()}</div>` : ''}
+        `;
+
+        timeline.appendChild(etapaDiv);
+      });
+
+      document.getElementById('timelineContainer').classList.remove('hidden');
+    }
+
+    function mostrarError(mensaje) {
+      const errorDiv = document.getElementById('error');
+      errorDiv.textContent = mensaje;
+      errorDiv.classList.remove('hidden');
+    }
+
+    // Permitir buscar con Enter
+    document.getElementById('pedidoId').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        buscarPedido();
+      }
+    });
+  </script>
+</body>
+</html>
